@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Thông tin người dùng</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+<h2>Thông tin User</h2>
+<button id="btnMe">Lấy thông tin</button>
+<pre id="output"></pre>
+<script>
+    document.getElementById('btnMe').addEventListener('click', async () => {
+        const token = localStorage.getItem('accessToken');
+        if(!token) { alert('Chưa đăng nhập!'); return; }
+        try {
+            const res = await axios.get('/api/user/me', {
+                headers: { Authorization: 'Bearer ' + token }
+            });
+            document.getElementById('output').innerText = JSON.stringify(res.data, null, 2);
+        } catch(err){
+            alert('Token hết hạn, thử refresh...');
+            const refresh = localStorage.getItem('refreshToken');
+            const r = await axios.post('/api/auth/refresh', { refreshToken: refresh });
+            localStorage.setItem('accessToken', r.data.accessToken);
+            location.reload();
+        }
+    });
+</script>
+</body>
+</html>
